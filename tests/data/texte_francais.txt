@@ -1,0 +1,33 @@
+La bioinformatique est nee de la rencontre entre la biologie et l'informatique.
+Pendant longtemps, les chercheurs ont etudie les genes un par un, avec des
+methodes lentes et couteuses. Aujourd'hui, une seule machine de sequencage peut
+lire en quelques jours des milliards de bases d'ADN. Ces donnees sont immenses
+et il faut des programmes pour les ranger, les comparer et les comprendre.
+
+Dans un hopital, ces informations sont aussi tres sensibles. Le genome d'une
+personne dit beaucoup de choses sur elle, mais aussi sur ses parents, ses
+enfants et ses freres et soeurs. Une fuite de donnees genetiques ne peut pas
+etre reparee comme on change un mot de passe : on ne change pas de genome. C'est
+pour cela que la loi impose de proteger ces fichiers, de limiter les personnes
+qui peuvent les lire et de garder une trace de chaque acces.
+
+Le chiffrement est l'un des outils les plus utilises pour cette protection. Il
+transforme un texte lisible en une suite de signes qui n'a plus de sens pour
+celui qui ne possede pas la cle. Les methodes anciennes, comme le code de Cesar
+ou le carre de Vigenere, sont faciles a comprendre et faciles a casser. Elles
+restent pourtant utiles pour apprendre, car elles montrent les idees que l'on
+retrouve dans les systemes modernes : une cle secrete, une operation reversible
+et un adversaire qui cherche les faiblesses.
+
+La faiblesse de Vigenere vient de la langue elle-meme. En francais, la lettre E
+revient beaucoup plus souvent que les autres. Si la cle est courte et le texte
+long, chaque lettre de la cle chiffre une grande quantite de lettres, et le E
+finit par se trahir dans chaque colonne. Il suffit alors de compter les lettres
+pour retrouver la cle, sans jamais la deviner. C'est exactement ce que fait le
+casseur de notre outil, et c'est pour cette raison que les systemes de
+chiffrement actuels melangent les donnees bien plus profondement, avec des cles
+tres longues que l'on ne reutilise jamais de la meme facon.
+
+Les etudiants qui travaillent sur ces questions apprennent donc deux metiers a
+la fois : celui qui analyse les sequences du vivant et celui qui veille a ce que
+ces sequences restent entre de bonnes mains.
