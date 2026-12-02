@@ -97,6 +97,39 @@ def ic_moyen(texte, L):
     return total / L
 
 
+# mots tres courants en francais : sert a dire si un texte dechiffre est "lisible"
+# (pas de mots d'une lettre comme A ou L : on les retrouve trop souvent par hasard)
+MOTS_COURANTS = {
+    "LE", "LA", "LES", "DE", "DES", "DU", "UN", "UNE", "ET", "EN", "AU",
+    "AUX", "QUI", "QUE", "QU", "IL", "ILS", "ELLE", "ON", "NE", "PAS", "PLUS",
+    "POUR", "PAR", "SUR", "DANS", "AVEC", "CE", "CES", "SE", "SON", "SA", "SES",
+    "EST", "SONT", "OU", "MAIS", "QUAND", "TOUT", "NOUS", "LEUR", "LEURS",
+}
+
+
+def score_lisible(texte):
+    # proportion des mots du texte qui sont des mots francais tres courants
+    # texte francais lisible : ~0.4 ; mauvaise cle : moins de 0.2
+    mots = []
+    mot = ""
+    for c in vigenere.normaliser(texte):
+        if c in ALPHABET:
+            mot += c
+        elif mot:
+            mots.append(mot)
+            mot = ""
+    if mot:
+        mots.append(mot)
+    if not mots:
+        return 0.0
+    connus = 0
+    for m in mots:
+        if m in MOTS_COURANTS:
+            connus += 1
+    return connus / len(mots)
+
+
+
 def casser_longueur_inconnue(texte, L_min=2, L_max=10):
     # on teste chaque longueur de cle de L_min a L_max
     # la bonne longueur est celle dont l'IC moyen est le plus proche du francais (~0.074)
