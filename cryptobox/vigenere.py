@@ -1,22 +1,43 @@
 # Chiffrement de Vigenere
 # convention du TP :
-#   - tout en majuscules, accents retires
+#   - tout en majuscules, accents retires ("Cle a l'ecole" -> "CLE A L'ECOLE")
 #   - espaces, chiffres et ponctuation sont recopies tels quels
 #   - la cle n'avance que sur les lettres (pas sur les espaces, virgules, etc.)
 
 ALPHABET = "ABCDEFGHIJKLMNOPQRSTUVWXYZ"
 
+# table faite a la main : lettre accentuee (deja en majuscule) -> lettre sans accent
+ACCENTS = {
+    "À": "A", "Â": "A", "Ä": "A", "Á": "A", "Ã": "A",
+    "Ç": "C",
+    "É": "E", "È": "E", "Ê": "E", "Ë": "E",
+    "Î": "I", "Ï": "I", "Í": "I", "Ì": "I",
+    "Ô": "O", "Ö": "O", "Ó": "O", "Ò": "O", "Õ": "O",
+    "Ù": "U", "Û": "U", "Ü": "U", "Ú": "U",
+    "Ÿ": "Y", "Ý": "Y",
+    "Ñ": "N",
+    "Œ": "OE", "Æ": "AE",
+}
 
-def chiffrer(message, cle):
-    cle = cle.upper()
+
+def normaliser(texte):
+    # met tout en majuscules et retire les accents ; le reste est recopie tel quel
+    resultat = ""
+    for c in texte.upper():
+        resultat += ACCENTS.get(c, c)
+    return resultat
+
+
+def _vigenere(message, cle, sens):
+    # sens = +1 pour chiffrer, -1 pour dechiffrer
+    cle = normaliser(cle)
     resultat = ""
     j = 0  # position dans la cle (n'avance que sur les lettres)
-    for c in message:
-        if c.upper() in ALPHABET:
+    for c in normaliser(message):
+        if c in ALPHABET:
             # decalage = rang de la lettre de cle (A=0, B=1, ...)
             k = ord(cle[j % len(cle)]) - ord('A')
-            lettre = c.upper()
-            n = (ord(lettre) - ord('A') + k) % 26
+            n = (ord(c) - ord('A') + sens * k) % 26
             resultat += chr(n + ord('A'))
             j += 1
         else:
@@ -25,17 +46,11 @@ def chiffrer(message, cle):
     return resultat
 
 
+def chiffrer(message, cle):
+    # C = (M + K) mod 26
+    return _vigenere(message, cle, +1)
+
+
 def dechiffrer(message, cle):
-    cle = cle.upper()
-    resultat = ""
-    j = 0  # position dans la cle
-    for c in message:
-        if c.upper() in ALPHABET:
-            k = ord(cle[j % len(cle)]) - ord('A')
-            lettre = c.upper()
-            n = (ord(lettre) - ord('A') - k) % 26
-            resultat += chr(n + ord('A'))
-            j += 1
-        else:
-            resultat += c
-    return resultat
+    # M = (C - K) mod 26
+    return _vigenere(message, cle, -1)
