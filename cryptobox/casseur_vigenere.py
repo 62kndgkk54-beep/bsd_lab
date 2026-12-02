@@ -13,11 +13,11 @@ ALPHABET = "ABCDEFGHIJKLMNOPQRSTUVWXYZ"
 
 
 def garder_lettres(texte):
-    # ne garde que les lettres en majuscules
+    # ne garde que les lettres, en majuscules et sans accent
     resultat = ""
-    for c in texte:
-        if c.upper() in ALPHABET:
-            resultat += c.upper()
+    for c in vigenere.normaliser(texte):
+        if c in ALPHABET:
+            resultat += c
     return resultat
 
 
