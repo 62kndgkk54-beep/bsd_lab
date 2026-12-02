@@ -129,26 +129,35 @@ def score_lisible(texte):
     return connus / len(mots)
 
 
+SEUIL_LISIBLE = 0.25
+
 
 def casser_longueur_inconnue(texte, L_min=2, L_max=10):
-    # on teste chaque longueur de cle de L_min a L_max
-    # la bonne longueur est celle dont l'IC moyen est le plus proche du francais (~0.074)
-    # on prend la plus petite longueur qui donne un texte lisible (IC > 0.06)
-
-    IC_FRANCAIS = 0.074
-    meilleur_L = 2
-    meilleur_ic = 0.0
-
-    print("recherche de la longueur de cle :")
+    # on essaie chaque longueur L de L_min a L_max :
+    #   - on casse la cle avec cette longueur et on dechiffre
+    #   - on note l'IC moyen des colonnes et le score de lisibilite du texte obtenu
+    # la bonne longueur est la PLUS PETITE qui donne un texte lisible (comme demande
+    # dans le sujet) : un multiple de la vraie longueur marcherait aussi, mais avec
+    # une cle repetee (ex. CLECLE au lieu de CLE).
+    # si aucun texte n'est lisible (ex. texte sans espaces), on garde l'IC le plus
+    # haut, en prenant la plus petite L proche de ce maximum.
+    essais = []
     for L in range(L_min, L_max + 1):
-        ic = ic_moyen(texte, L)
-        print(f"  L = {L:2d} : IC moyen = {ic:.4f}")
-        if ic > meilleur_ic:
-            meilleur_ic = ic
-            meilleur_L = L
+        cle = casser(texte, L)
+        clair = vigenere.dechiffrer(texte, cle)
+        essais.append({"L": L, "ic": ic_moyen(texte, L), "cle": cle,
+                       "score": score_lisible(clair), "clair": clair})
 
-    print(f"meilleure longueur : L = {meilleur_L} (IC = {meilleur_ic:.4f})")
+    choix = None
+    for e in essais:
+        if e["score"] >= SEUIL_LISIBLE:
+            choix = e
+            break
+    if choix is None:
+        ic_max = max(e["ic"] for e in essais)
+        for e in essais:
+            if e["ic"] >= 0.9 * ic_max:
+                choix = e
+                break
 
-    cle = casser(texte, meilleur_L)
-    clair = vigenere.dechiffrer(texte, cle)
-    return meilleur_L, cle, clair
+    return choix["L"], choix["cle"], choix["clair"], essais

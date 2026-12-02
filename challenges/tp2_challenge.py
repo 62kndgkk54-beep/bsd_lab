@@ -39,7 +39,7 @@ try:
 
     # verification : le texte doit etre lisible
     print("debut du texte dechiffre :")
-    print(vigenere.dechiffrer(texte, cle)[:200])
+    print("\n".join(vigenere.dechiffrer(texte, cle).splitlines()[:4]))
     print("reponse : BSD{" + cle + "}")
 except FileNotFoundError:
     print()
@@ -49,11 +49,19 @@ except FileNotFoundError:
 try:
     texte_bonus = lire("bonus.txt")
 
-    L_trouve, cle_bonus, clair_bonus = casseur_vigenere.casser_longueur_inconnue(texte_bonus)
+    L_trouve, cle_bonus, clair_bonus, essais = casseur_vigenere.casser_longueur_inconnue(texte_bonus)
+    print()
+    print("recherche de la longueur de cle (L = 2 a 10) :")
+    for e in essais:
+        lisible = "lisible" if e["score"] >= casseur_vigenere.SEUIL_LISIBLE else ""
+        ligne = (f"  L = {e['L']:2d} : IC moyen = {e['ic']:.4f}  cle = {e['cle']:<10}"
+                 f"  mots courants = {e['score']:.2f}  {lisible}")
+        print(ligne.rstrip())
+    print("plus petite longueur lisible : L =", L_trouve)
     print()
     print("bonus : longueur =", L_trouve, "- cle =", cle_bonus)
     print("debut du texte dechiffre :")
-    print(clair_bonus[:200])
+    print("\n".join(clair_bonus.splitlines()[:4]))
     print("reponse : BSD{" + cle_bonus + "}")
 except FileNotFoundError:
     print()

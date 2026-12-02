@@ -93,7 +93,10 @@ def menu_vigenere():
         print(vigenere.dechiffrer(msg, cle)[:300])
     elif choix == "4":
         msg = input("Message chiffre : ")
-        L, cle, clair = casseur_vigenere.casser_longueur_inconnue(msg)
+        L, cle, clair, essais = casseur_vigenere.casser_longueur_inconnue(msg)
+        for e in essais:
+            print(f"  L = {e['L']:2d} : IC moyen = {e['ic']:.4f}  cle = {e['cle']:<10}"
+                  f"  mots courants = {e['score']:.2f}")
         print("Longueur :", L, "- Cle :", cle)
         print("Debut du texte dechiffre :")
         print(clair[:300])
