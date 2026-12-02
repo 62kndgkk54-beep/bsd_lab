@@ -73,49 +73,103 @@ brute César : seul k = 23 donne un mot lisible, `PISTACHEAA`.
 | Fichier | Contenu |
 |---|---|
 | `cryptobox/vigenere.py` | Vigenère : chiffrer et déchiffrer (partie A) |
-| `cryptobox/casseur_vigenere.py` | Casseur automatique de Vigenère (partie B) |
+| `cryptobox/casseur_vigenere.py` | Casseur automatique de Vigenère, longueur connue ou inconnue (partie B) |
 | `challenges/tp2_challenge.py` | Résolution des 3 challenges (flag, casseur, bonus) |
 | `challenges/data/casseur.txt` | Texte chiffré du challenge 2 (L = 9) |
 | `challenges/data/bonus.txt` | Texte chiffré du bonus (L inconnue) |
-| `tests/test_tp2.py` | Tests unitaires avec les exemples du sujet |
+| `tests/test_tp2.py` | Tests : exemples du sujet, conventions, casseur sur un autre texte |
+| `tests/data/texte_francais.txt` | Notre propre texte français, pour tester le casseur hors sujet |
+
+### Utiliser Vigenère dans le menu
+
+`python3 main.py`, puis `4. Vigenere` :
+
+- `1` / `2` : chiffrer ou déchiffrer un message avec une clé
+- `3` : casser un texte quand on connaît la longueur L de la clé
+- `4` : casser un texte sans connaître L (on essaie L = 2 à 10)
+
+Pour `3` et `4`, le texte chiffré fait plusieurs lignes : on donne le chemin d'un
+fichier (par exemple `challenges/data/casseur.txt`), ou on appuie sur Entrée, on
+colle le texte, puis une ligne vide pour finir.
+
+![Menu Vigenère](docs/captures/1_menu_vigenere.png)
 
 ### Partie A — Chiffrement de Vigenère
 
-Le chiffrement de Vigenère utilise un mot-clé au lieu d'un seul décalage.
+Vigenère est un César dont le décalage change à chaque lettre : la lettre de clé
+donne le décalage (A = 0, B = 1, … Z = 25), et on reprend la clé au début quand
+on arrive au bout.
 
-**Conventions :**
-- Tout en majuscules, accents retirés
-- Espaces, chiffres et ponctuation sont recopiés tels quels
-- La clé n'avance que sur les lettres : sur un espace ou une virgule, on ne consomme pas de lettre de clé
+**Conventions du sujet, et où elles sont codées :**
 
-**Algorithme :**
-1. On parcourt le message caractère par caractère
-2. Si c'est une lettre : on la chiffre avec `(lettre + clé[j]) mod 26`, où `j` est la position dans la clé, puis `j` avance de 1
-3. Si ce n'est pas une lettre : on la recopie telle quelle, `j` n'avance pas
-4. Pour déchiffrer : même chose avec `(lettre - clé[j]) mod 26`
+| Convention | Dans le code |
+|---|---|
+| Tout en majuscules, accents retirés (`Clé à l'école` → `CLE A L'ECOLE`) | `normaliser()` : `upper()`, puis une table `ACCENTS` faite à la main (É → E, À → A, Ç → C, Œ → OE…) |
+| Espaces, chiffres et ponctuation recopiés tels quels | dans `_vigenere()`, un caractère qui n'est pas dans `ALPHABET` est recopié |
+| La clé n'avance que sur les lettres | l'indice `j` de la clé n'est incrémenté que quand on chiffre une lettre |
 
-**Exemples du sujet :**
+La clé passe aussi par `preparer_cle()` : on garde ses lettres (majuscules, sans
+accent) et une clé sans aucune lettre est refusée avec une erreur claire.
+
+**Algorithme (`_vigenere(message, cle, sens)`) :**
+1. On normalise le message, puis on le parcourt caractère par caractère
+2. Si c'est une lettre : `k = rang(cle[j % len(cle)])`, puis
+   `(lettre + sens × k) mod 26` et `j` avance de 1
+3. Sinon : on recopie le caractère, `j` n'avance pas
+4. `chiffrer()` appelle `_vigenere` avec `sens = +1`, `dechiffrer()` avec `sens = -1`
+
+**Exemples du sujet (vérifiés dans `tests/test_tp2.py`) :**
 - Clé `CLE` : `ATTAQUE A L'AUBE` → `CEXCBYG L P'CFFG` ✓
 - Clé `TP` : `LA CLE, 14H` → `EP VAX, 14W` ✓
 
 ### Partie B — Casseur de Vigenère
 
-Le casseur reçoit un texte chiffré en français et la longueur L de la clé. Il retrouve la clé tout seul.
+`casser(texte, L)` reçoit un texte chiffré en français et la longueur L de la
+clé, et retrouve la clé tout seul :
 
-**Algorithme :**
-1. **Garder les lettres** : on retire espaces, ponctuation, retours à la ligne — il ne reste que des lettres majuscules
-2. **Découper en L colonnes** : les lettres en position 1, 1+L, 1+2L… vont dans la colonne 1 ; en position 2, 2+L… dans la colonne 2, etc.
-3. **Lettre la plus fréquente** : dans chaque colonne, on compte les lettres. La plus fréquente est un E chiffré (car E est la lettre la plus courante en français)
-4. **Trouver le décalage** : `décalage = (lettre_fréquente - E) mod 26`. La lettre de clé est la lettre de rang `décalage` (A=0, B=1…)
-5. **Assembler la clé** : on concatène les L lettres trouvées
+1. **Garder les lettres** (`garder_lettres`) : on retire espaces, ponctuation et
+   retours à la ligne
+2. **Découper en L colonnes** (`decouper_colonnes`) : les lettres 1, 1+L, 1+2L…
+   vont dans la colonne 1, les lettres 2, 2+L… dans la colonne 2, etc. Toutes les
+   lettres d'une colonne ont été chiffrées avec la même lettre de clé : chaque
+   colonne est donc un simple César
+3. **Lettre la plus fréquente** (`lettre_plus_frequente`) : on compte les lettres
+   de la colonne. La plus fréquente est un E chiffré, car E est de loin la lettre
+   la plus courante en français (environ 15 % des lettres)
+4. **Décalage** : `décalage = (lettre_fréquente − E) mod 26` ; la lettre de clé est
+   la lettre de rang `décalage` (A = 0, B = 1…)
+5. **Assembler** les L lettres : c'est la clé. On vérifie en déchiffrant avec la
+   partie A
 
-**Pour le bonus (longueur inconnue) :**
+Le casseur n'est pas spécifique à notre sujet : `tests/test_tp2.py` chiffre un
+autre texte français (`tests/data/texte_francais.txt`, environ 375 mots) avec
+plusieurs clés (`BSD`, `CLEF`, `GENOME`, `BIOINFO`, `SECURITE`) et vérifie qu'il
+les retrouve toutes.
 
-On utilise l'**indice de coïncidence (IC)** pour deviner la longueur :
-- On teste L = 2 à 10
-- Pour chaque L, on découpe le texte en L colonnes et on calcule l'IC moyen
-- L'IC du français est ≈ 0.074, celui d'un texte aléatoire est ≈ 0.038
-- La longueur L qui donne l'IC le plus proche de 0.074 est la bonne
+### Bonus — longueur de clé inconnue
+
+`casser_longueur_inconnue(texte)` suit la consigne du sujet : on essaie L = 2 à 10,
+et la bonne longueur est **la plus petite qui donne un texte lisible**.
+
+Pour chaque L :
+1. on casse la clé avec `casser(texte, L)` et on déchiffre ;
+2. on mesure si le résultat est lisible avec `score_lisible()` : la part des mots
+   du texte qui sont des mots français très courants (`LE`, `DE`, `DES`, `ET`,
+   `QUI`, `POUR`…). Un texte bien déchiffré en a environ 35 à 40 %, un mauvais
+   déchiffrement moins de 20 %. On considère le texte lisible au-dessus de 25 % ;
+3. on affiche aussi l'**indice de coïncidence (IC)** moyen des colonnes :
+   ≈ 0,074 pour du français, ≈ 0,038 pour des lettres au hasard. Il n'est haut que
+   pour la bonne longueur (et ses multiples).
+
+On prend la plus petite L lisible. Prendre la plus petite compte : un multiple de
+la vraie longueur donne aussi un texte lisible, mais avec une clé répétée
+(`CLEFCLEF` au lieu de `CLEF`). Si aucun texte n'est lisible (par exemple un texte
+sans espaces), on se rabat sur l'IC : la plus petite L dont l'IC atteint 90 % du
+meilleur.
+
+Nous avons vérifié la méthode en rechiffrant les deux textes clairs du sujet avec
+500 clés tirées au hasard (L = 2 à 10) : la bonne longueur et la bonne clé sont
+retrouvées à chaque fois.
 
 ### Challenge TP2
 
@@ -123,51 +177,32 @@ On utilise l'**indice de coïncidence (IC)** pour deviner la longueur :
 python3 -m challenges.tp2_challenge
 ```
 
-**Étape 1 — Flag Vigenère :** on déchiffre `MVIUCYSC` avec la clé `ZXQCQWZZ`.
+**Étape 1 — Flag Vigenère :** on déchiffre `MVIUCYSC` avec la clé `ZXQCQWZZ`
+(partie A).
 
 **Flag : `BSD{NYSSMCTD}`**
 
-**Étape 2 — Flag casseur :** le casseur retrouve la clé du texte chiffré (L = 9).
+**Étape 2 — Flag casseur :** le casseur retrouve la clé du texte chiffré
+(L = 9). Le texte déchiffré commence par « AU SEIZIEME SIECLE, UN DIPLOMATE
+FRANCAIS A DECRIT UNE METHODE… ».
 
 **Flag : `BSD{YPAVABHFK}`**
 
-**Bonus — Longueur inconnue :** l'IC moyen identifie L = 8 comme meilleure longueur, puis le casseur trouve la clé.
+![Challenge TP2, étapes 1 et 2](docs/captures/2_challenge_flags.png)
 
-**Flag : `BSD{TGMHOJWA}`**
+**Bonus — longueur inconnue :** seule L = 8 donne un texte lisible (c'est aussi la
+seule avec un IC proche du français). Le texte commence par « APPRENDRE A
+PROGRAMMER RESSEMBLE BEAUCOUP A L'APPRENTISSAGE D'UNE LANGUE ETRANGERE… ».
 
-### Captures d'écran
+**Flag : `BSD{TGMHOJWA}`** (longueur 8)
 
-Sortie du challenge TP2 :
+![Challenge TP2, bonus](docs/captures/3_challenge_bonus.png)
 
+### Tests
+
+```bash
+python3 -m tests.test_tp1
+python3 -m tests.test_tp2
 ```
-flag Vigenere : NYSSMCTD
-reponse       : BSD{NYSSMCTD}
 
-cle trouvee (L = 9) : YPAVABHFK
-debut du texte dechiffre :
-AU SEIZIEME SIECLE, UN DIPLOMATE FRANCAIS A DECRIT UNE METHODE
-QUI A RESISTE AUX CURIEUX PENDANT PRES DE TROIS CENTS ANS. SON
-IDEE ETAIT DE CHANGER LE DECALAGE A CHAQUE LETTRE, EN SUIVANT UN
-MOT SECRE
-reponse : BSD{YPAVABHFK}
-
-recherche de la longueur de cle :
-  L =  2 : IC moyen = 0.0459
-  L =  3 : IC moyen = 0.0419
-  L =  4 : IC moyen = 0.0570
-  L =  5 : IC moyen = 0.0418
-  L =  6 : IC moyen = 0.0456
-  L =  7 : IC moyen = 0.0421
-  L =  8 : IC moyen = 0.0819
-  L =  9 : IC moyen = 0.0420
-  L = 10 : IC moyen = 0.0456
-meilleure longueur : L = 8 (IC = 0.0819)
-
-bonus : longueur = 8 - cle = TGMHOJWA
-debut du texte dechiffre :
-APPRENDRE A PROGRAMMER RESSEMBLE BEAUCOUP A L'APPRENTISSAGE
-D'UNE LANGUE ETRANGERE. AU DEBUT, CHAQUE PHRASE DEMANDE UN
-EFFORT ET LES ERREURS SONT NOMBREUSES. LE PROGRAMME REFUSE DE
-FONCTIONNER POUR UN
-reponse : BSD{TGMHOJWA}
-```
+![Tests](docs/captures/4_tests.png)
