@@ -71,37 +71,59 @@ def menu_transposition():
         print("Erreur :", e)
 
 
+def lire_texte_long():
+    # les textes du casseur font plusieurs lignes : input() n'en lit qu'une.
+    # on accepte donc un chemin de fichier, ou un texte colle termine par une ligne vide
+    chemin = input("Fichier du texte chiffre (Entree pour coller le texte) : ").strip()
+    if chemin:
+        with open(chemin, encoding="utf-8") as f:
+            return f.read()
+    print("Collez le texte, puis une ligne vide pour finir :")
+    lignes = []
+    while True:
+        ligne = input()
+        if ligne == "":
+            break
+        lignes.append(ligne)
+    return "\n".join(lignes)
+
+
 def menu_vigenere():
     print("1. Chiffrer")
     print("2. Dechiffrer")
     print("3. Casser (longueur connue)")
     print("4. Casser (longueur inconnue, L = 2 a 10)")
     choix = input("> ")
-    if choix in ("1", "2"):
-        msg = input("Message : ")
-        cle = input("Cle : ").strip().upper()
-        if choix == "1":
-            print("Resultat :", vigenere.chiffrer(msg.upper(), cle))
+    try:
+        if choix in ("1", "2"):
+            # Vigenere garde espaces et ponctuation : pas de nettoyer() ici,
+            # le module met en majuscules et retire les accents lui-meme
+            msg = input("Message : ")
+            cle = input("Cle : ")
+            if choix == "1":
+                print("Resultat :", vigenere.chiffrer(msg, cle))
+            else:
+                print("Resultat :", vigenere.dechiffrer(msg, cle))
+        elif choix == "3":
+            msg = lire_texte_long()
+            L = int(input("Longueur de la cle : "))
+            cle = casseur_vigenere.casser(msg, L)
+            print("Cle trouvee :", cle)
+            print("Debut du texte dechiffre :")
+            print(vigenere.dechiffrer(msg, cle)[:300])
+        elif choix == "4":
+            msg = lire_texte_long()
+            L, cle, clair, essais = casseur_vigenere.casser_longueur_inconnue(msg)
+            for e in essais:
+                print(f"  L = {e['L']:2d} : IC moyen = {e['ic']:.4f}  cle = {e['cle']:<10}"
+                      f"  mots courants = {e['score']:.2f}")
+            print("Longueur :", L, "- Cle :", cle)
+            print("Debut du texte dechiffre :")
+            print(clair[:300])
         else:
-            print("Resultat :", vigenere.dechiffrer(msg.upper(), cle))
-    elif choix == "3":
-        msg = input("Message chiffre : ")
-        L = int(input("Longueur de la cle : "))
-        cle = casseur_vigenere.casser(msg, L)
-        print("Cle trouvee :", cle)
-        print("Debut du texte dechiffre :")
-        print(vigenere.dechiffrer(msg, cle)[:300])
-    elif choix == "4":
-        msg = input("Message chiffre : ")
-        L, cle, clair, essais = casseur_vigenere.casser_longueur_inconnue(msg)
-        for e in essais:
-            print(f"  L = {e['L']:2d} : IC moyen = {e['ic']:.4f}  cle = {e['cle']:<10}"
-                  f"  mots courants = {e['score']:.2f}")
-        print("Longueur :", L, "- Cle :", cle)
-        print("Debut du texte dechiffre :")
-        print(clair[:300])
-    else:
-        print("choix invalide")
+            print("choix invalide")
+    except (ValueError, OSError) as e:
+        print("Erreur :", e)
 
 
 def main():
