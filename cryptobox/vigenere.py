@@ -28,9 +28,20 @@ def normaliser(texte):
     return resultat
 
 
+def preparer_cle(cle):
+    # la cle ne garde que ses lettres (majuscules, sans accent) ; elle ne doit pas etre vide
+    cle_propre = ""
+    for c in normaliser(cle):
+        if c in ALPHABET:
+            cle_propre += c
+    if cle_propre == "":
+        raise ValueError("la cle doit contenir au moins une lettre")
+    return cle_propre
+
+
 def _vigenere(message, cle, sens):
     # sens = +1 pour chiffrer, -1 pour dechiffrer
-    cle = normaliser(cle)
+    cle = preparer_cle(cle)
     resultat = ""
     j = 0  # position dans la cle (n'avance que sur les lettres)
     for c in normaliser(message):
