@@ -24,6 +24,23 @@ def test_vigenere_roundtrip():
     assert vigenere.dechiffrer(vigenere.chiffrer(msg, cle), cle) == msg
 
 
+def test_vigenere_accents_et_minuscules():
+    # convention : "Cle a l'ecole" (avec accents) devient "CLE A L'ECOLE" avant de chiffrer
+    assert vigenere.normaliser("Clé à l'école") == "CLE A L'ECOLE"
+    assert vigenere.chiffrer("Clé à l'école", "cle") == vigenere.chiffrer("CLE A L'ECOLE", "CLE")
+    assert vigenere.dechiffrer(vigenere.chiffrer("Clé à l'école", "CLE"), "CLE") == "CLE A L'ECOLE"
+
+
+def test_vigenere_cle_invalide():
+    # une cle sans aucune lettre est refusee proprement
+    for cle in ["", "  ", "123"]:
+        try:
+            vigenere.chiffrer("ABC", cle)
+            assert False, "une cle vide aurait du etre refusee"
+        except ValueError:
+            pass
+
+
 def test_casseur_garder_lettres():
     assert casseur_vigenere.garder_lettres("AB, CD! 12 EF") == "ABCDEF"
 
@@ -41,6 +58,8 @@ if __name__ == "__main__":
     test_vigenere_chiffrer()
     test_vigenere_dechiffrer()
     test_vigenere_roundtrip()
+    test_vigenere_accents_et_minuscules()
+    test_vigenere_cle_invalide()
     test_casseur_garder_lettres()
     test_casseur_decouper_colonnes()
     test_casseur_lettre_plus_frequente()
