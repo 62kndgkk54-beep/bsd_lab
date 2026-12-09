@@ -22,6 +22,7 @@ Lancer les tests (exemples du sujet) :
 ```bash
 python3 -m tests.test_tp1
 python3 -m tests.test_tp2
+python3 -m tests.test_tp3
 ```
 
 Lancer les challenges :
@@ -29,6 +30,7 @@ Lancer les challenges :
 ```bash
 python3 -m challenges.tp1_challenge
 python3 -m challenges.tp2_challenge
+python3 -m challenges.tp3_challenge
 ```
 
 ## TP1 - brique 1
@@ -170,4 +172,87 @@ D'UNE LANGUE ETRANGERE. AU DEBUT, CHAQUE PHRASE DEMANDE UN
 EFFORT ET LES ERREURS SONT NOMBREUSES. LE PROGRAMME REFUSE DE
 FONCTIONNER POUR UN
 reponse : BSD{TGMHOJWA}
+```
+
+## TP3 - RSA jouet et empreintes SHA-256
+
+| Fichier | Contenu |
+|---|---|
+| `cryptobox/rsa.py` | RSA jouet codé à la main : clés, puissance modulaire, chiffrement/déchiffrement, cassage (partie A) |
+| `cryptobox/sha256.py` | Empreintes SHA-256 de textes et fichiers, comparaison et force brute 4 lettres (partie B) |
+| `challenges/tp3_challenge.py` | Résolution des 3 challenges du groupe 44 (RSA, casse RSA, bonus SHA-256) |
+| `tests/test_tp3.py` | Tests unitaires avec tous les exemples du sujet |
+
+### Partie A — RSA jouet
+
+Le module `cryptobox/rsa.py` implémente RSA entièrement à la main, sans bibliothèque RSA ni `pow(m, e, n)`.
+
+**Conventions :**
+- `A = 0, B = 1 … Z = 25`
+- Chaque lettre est chiffrée séparément (un mot de 8 lettres donne 8 nombres)
+- Il faut `n > 25` pour pouvoir représenter toutes les lettres
+
+**Algorithme :**
+1. **Fabriquer les clés (`fabriquer_cles`) :** à partir de `p`, `q` et `e`, on calcule `n = p × q` et `φ = (p − 1) × (q − 1)`
+2. **Vérifier `e` (`est_e_valide`) :** aucun entier de `2` à `e` ne doit diviser à la fois `e` et `φ`
+3. **Trouver `d` (`trouver_d`) :** on essaie `d = 1, 2, 3…` jusqu'à ce que `(e × d) mod φ = 1`
+4. **Puissance modulaire (`puissance_mod`) :** `r = 1`, puis on répète `e` fois `r = (r × m) mod n`
+5. **Chiffrer / déchiffrer :** `c = puissance_mod(m, e, n)` et `m = puissance_mod(c, d, n)`
+6. **Casser RSA (`factoriser` + `casser`) :** on teste les diviseurs `2, 3, 4…` de `n` pour retrouver `p` et `q`, puis on recalcule `φ` et `d` avant de déchiffrer
+
+**Exemples du sujet :**
+- `p = 5, q = 11, e = 3` → `n = 55, φ = 40, d = 27` ✓
+- Chiffrer `9` → `14`, déchiffrer `14` → `9` ✓
+- Chiffrer `BSD` → `1 2 27` ✓
+- `p = 61, q = 53, e = 17` → `n = 3233, d = 2753`, chiffrer `65` → `2790` ✓
+
+### Partie B — Empreintes SHA-256
+
+Le module `cryptobox/sha256.py` utilise le module standard `hashlib` de Python :
+- `empreinte_texte(texte)` : encode la chaîne en UTF-8 et renvoie l'empreinte hexadécimale SHA-256
+- `empreinte_fichier(chemin)` : lit le fichier en binaire par blocs de 64 Ko et calcule son empreinte SHA-256
+- `comparer_fichiers(chemin1, chemin2)` : compare les deux empreintes pour indiquer si les fichiers sont identiques ou modifiés
+- `retrouver_mdp_4_lettres(empreinte_cible)` : teste toutes les combinaisons de `AAAA` à `ZZZZ` jusqu'à retrouver l'empreinte cible
+
+**Exemples du sujet :**
+- `abc` → `ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad` ✓
+- texte vide `""` → `e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855` ✓
+- `BSD` → `49d9777da612e1f4e9269fa9f93ea324a66f9dcc7722ad812de124ef3f266d93` ✓
+
+### Challenge TP3
+
+```bash
+python3 -m challenges.tp3_challenge
+```
+
+**Étape 1 — Flag RSA :** on déchiffre la suite de 8 nombres avec la clé privée `(n = 5249, d = 3877)`.
+
+**Flag : `BSD{QQWOSGTN}`**
+
+**Étape 2 — Flag casse RSA :** avec la clé publique `(n = 7387, e = 3)`, la factorisation donne `p = 83`, `q = 89`, puis `φ = 7216` et `d = 4811`, ce qui permet de déchiffrer le message.
+
+**Flag : `BSD{HCIDTSKK}`**
+
+**Bonus — Mot de passe SHA-256 :** la recherche exhaustive de `AAAA` à `ZZZZ` retrouve le mot de passe correspondant à l'empreinte `68e3e8b8d6fce5024d0c11ce4a5409a538738711777e7e60823af1c5e97f602d`.
+
+**Flag : `BSD{VLFK}`**
+
+### Captures d'écran
+
+Sortie des tests et du challenge TP3 :
+
+```
+$ python3 -m tests.test_tp3
+TP3 : tous les tests passent
+
+$ python3 -m challenges.tp3_challenge
+flag RSA  : QQWOSGTN
+reponse   : BSD{QQWOSGTN}
+
+casse RSA : p = 83, q = 89, phi = 7216, d = 4811
+mot       : HCIDTSKK
+reponse   : BSD{HCIDTSKK}
+
+bonus mdp : VLFK
+reponse   : BSD{VLFK}
 ```

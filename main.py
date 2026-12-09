@@ -1,7 +1,7 @@
 # CryptoBox - menu principal
 # lancer avec : python3 main.py
 
-from cryptobox import cesar, substitution, transposition, vigenere, casseur_vigenere
+from cryptobox import cesar, substitution, transposition, vigenere, casseur_vigenere, rsa, sha256
 
 
 def nettoyer(texte):
@@ -101,6 +101,93 @@ def menu_vigenere():
         print("choix invalide")
 
 
+def menu_rsa():
+    print("1. Fabriquer les cles (p, q, e)")
+    print("2. Chiffrer un nombre")
+    print("3. Dechiffrer un nombre")
+    print("4. Chiffrer un mot (A=0 ... Z=25)")
+    print("5. Dechiffrer un mot (suite de nombres)")
+    print("6. Casser RSA (cle publique n, e)")
+    choix = input("> ")
+    try:
+        if choix == "1":
+            p = int(input("p : "))
+            q = int(input("q : "))
+            e = int(input("e : "))
+            n, phi, d = rsa.fabriquer_cles(p, q, e)
+            print(f"n = {n}, phi = {phi}, d = {d}")
+            print(f"Cle publique  : (n={n}, e={e})")
+            print(f"Cle privee    : (n={n}, d={d})")
+        elif choix == "2":
+            m = int(input("Nombre m : "))
+            e = int(input("Exposant public e : "))
+            n = int(input("Module n : "))
+            print("Resultat :", rsa.chiffrer_nombre(m, e, n))
+        elif choix == "3":
+            c = int(input("Nombre chiffre c : "))
+            d = int(input("Exposant prive d : "))
+            n = int(input("Module n : "))
+            print("Resultat :", rsa.dechiffrer_nombre(c, d, n))
+        elif choix == "4":
+            mot = input("Mot (A-Z) : ")
+            e = int(input("Exposant public e : "))
+            n = int(input("Module n : "))
+            nombres = rsa.chiffrer_mot(mot, e, n)
+            print("Resultat :", " ".join(str(x) for x in nombres))
+        elif choix == "5":
+            ligne = input("Nombres chiffres (separes par des espaces) : ")
+            d = int(input("Exposant prive d : "))
+            n = int(input("Module n : "))
+            print("Resultat :", rsa.dechiffrer_mot(ligne, d, n))
+        elif choix == "6":
+            n = int(input("Module public n : "))
+            e = int(input("Exposant public e : "))
+            ligne = input("Nombres chiffres (separes par des espaces) : ")
+            p, q, phi, d, clair = rsa.casser(n, e, ligne)
+            print(f"p = {p}, q = {q}, phi = {phi}, d = {d}")
+            print("Resultat :", clair)
+        else:
+            print("choix invalide")
+    except ValueError as err:
+        print("Erreur :", err)
+
+
+def menu_sha256():
+    print("1. Empreinte d'un texte")
+    print("2. Empreinte d'un fichier")
+    print("3. Comparer deux fichiers")
+    print("4. Retrouver un mot de passe (4 lettres majuscules)")
+    choix = input("> ")
+    try:
+        if choix == "1":
+            texte = input("Texte : ")
+            print("SHA-256 :", sha256.empreinte_texte(texte))
+        elif choix == "2":
+            chemin = input("Chemin du fichier : ").strip()
+            print("SHA-256 :", sha256.empreinte_fichier(chemin))
+        elif choix == "3":
+            f1 = input("Fichier 1 : ").strip()
+            f2 = input("Fichier 2 : ").strip()
+            identiques, h1, h2 = sha256.comparer_fichiers(f1, f2)
+            print("Fichier 1 :", h1)
+            print("Fichier 2 :", h2)
+            if identiques:
+                print("Resultat : fichiers IDENTIQUES")
+            else:
+                print("Resultat : fichiers MODIFIES (empreintes differentes)")
+        elif choix == "4":
+            cible = input("Empreinte SHA-256 cible : ")
+            mdp = sha256.retrouver_mdp_4_lettres(cible)
+            if mdp is not None:
+                print("Mot de passe trouve :", mdp)
+            else:
+                print("Aucun mot de passe de 4 lettres majuscules ne correspond")
+        else:
+            print("choix invalide")
+    except OSError as err:
+        print("Erreur fichier :", err)
+
+
 def main():
     while True:
         print()
@@ -109,6 +196,8 @@ def main():
         print("2. Substitution")
         print("3. Transposition par colonnes")
         print("4. Vigenere")
+        print("5. RSA jouet")
+        print("6. Empreintes SHA-256")
         print("0. Quitter")
         choix = input("> ")
         if choix == "1":
@@ -119,6 +208,10 @@ def main():
             menu_transposition()
         elif choix == "4":
             menu_vigenere()
+        elif choix == "5":
+            menu_rsa()
+        elif choix == "6":
+            menu_sha256()
         elif choix == "0":
             break
         else:
