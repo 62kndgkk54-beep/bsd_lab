@@ -9,7 +9,8 @@ cryptographie. Il est complété à chaque séance.
 
 ## Lancer l'outil
 
-Il faut juste Python 3 (rien à installer).
+Il faut Python 3. Rien à installer pour les TP1 à TP3 ; le TP4 (empreintes digitales)
+utilise OpenCV : `pip install opencv-python`.
 
 ```bash
 python3 main.py
@@ -23,6 +24,7 @@ Lancer les tests (exemples du sujet) :
 python3 -m tests.test_tp1
 python3 -m tests.test_tp2
 python3 -m tests.test_tp3
+python3 -m tests.test_tp4
 ```
 
 Lancer les challenges :
@@ -31,6 +33,7 @@ Lancer les challenges :
 python3 -m challenges.tp1_challenge
 python3 -m challenges.tp2_challenge
 python3 -m challenges.tp3_challenge
+python3 -m challenges.tp4_challenge
 ```
 
 ## TP1 - brique 1
@@ -256,3 +259,72 @@ reponse   : BSD{HCIDTSKK}
 bonus mdp : VLFK
 reponse   : BSD{VLFK}
 ```
+
+## TP4 - L'interro a fuité (enquête sur une empreinte)
+
+| Fichier | Contenu |
+|---|---|
+| `cryptobox/empreintes.py` | Score trace / empreinte (OpenCV), lecture du dossier des suspects, annotation, extraction du code |
+| `challenges/tp4_challenge.py` | Enquête complète : scores, seuil, déchiffrement Vigenère, réponse |
+| `challenges/data/trace.png` | La trace relevée sur la clé USB |
+| `challenges/data/empreintes/` | Les suspects, nommés `teamXX_CLE.png` |
+| `tests/test_tp4.py` | Tests unitaires (score, Vigenère) |
+
+### Méthode
+
+1. On rassemble dans `challenges/data/empreintes/` toutes les empreintes obtenues (notre carnet, puis celles des autres teams sur Discord, puis le fichier de police). Le nom du fichier porte la clé : `team42_SEQUOIA.png`.
+2. On compare la trace à chaque suspect avec le programme de score du sujet : trace réduite de moitié, rotation de -60° à +60° par pas de 3°, on garde le centre de la trace et on le cherche dans l'empreinte avec `cv2.matchTemplate` (`TM_CCOEFF_NORMED`). Le score est le meilleur résultat sur tous les angles.
+3. **Seuil utilisé : 0,60.** Au-dessus, c'est le coupable et sa clé est la clé de Vigenère. En dessous pour tout le monde, personne n'a ce doigt et la réponse est `INCONNU`.
+4. On déchiffre le message avec `cryptobox/vigenere.py` : la phrase finit par « LE CODE EST ... », on saisit le code (ou `BSD{CODE}`).
+
+```bash
+python3 -m challenges.tp4_challenge
+```
+
+### Tableau des scores
+
+Seuil : **0,60**.
+
+| Team | Clé | Score | Angle | Verdict |
+|---|---|---|---|---|
+| 38 | ERABLE | 0,1627 | -27° | non |
+| 42 | SEQUOIA | 0,1575 | -27° | non |
+| 51 | CUMIN | 0,1394 | -24° | non |
+| 40 | PEUPLIER | 0,1388 | -24° | non |
+| 44 (nous) | EBENE | 0,1283 | -15° | non |
+
+**À compléter** : ajouter ici une ligne par empreinte récupérée auprès des autres teams / du fichier de police.
+
+### Le piège rencontré
+
+**À adapter selon le résultat final.** Avec notre carnet seul, le meilleur score est 0,1627, très loin du seuil de 0,60 : le sujet précise que le coupable n'est jamais dans le carnet, donc ce résultat était attendu. Il ne prouve pas à lui seul que la trace est un faux doigt : il faut d'abord comparer avec toutes les empreintes de la promo.
+
+- **Si un suspect dépasse 0,60** : c'est le coupable. On regarde l'écart avec le 2e score pour écarter le **faux jumeau** (empreinte très ressemblante mais au score plus bas) et on ne garde que le score qui passe clairement le seuil.
+- **Si aucun suspect ne dépasse 0,60** même avec toutes les empreintes : c'est le **faux doigt**, la trace n'appartient à personne de la promo, il n'y a rien à déchiffrer et la réponse est `INCONNU`.
+
+### Bonus - empreinte du coupable annotée
+
+Si un coupable est trouvé, `tp4_challenge.py` génère `challenges/data/coupable_annote.png` : un rectangle rouge marque l'endroit de l'empreinte où la trace a été prise, avec l'angle de rotation du meilleur score.
+
+![empreinte du coupable annotée](challenges/data/coupable_annote.png)
+
+### Captures d'écran
+
+```
+$ python3 -m tests.test_tp4
+TP4 : tous les tests passent
+
+$ python3 -m challenges.tp4_challenge
+tableau des scores (seuil = 0.60) :
+  team       cle           score  angle
+  team38     ERABLE       0.1627    -27
+  team42     SEQUOIA      0.1575    -27
+  team51     CUMIN        0.1394    -24
+  team40     PEUPLIER     0.1388    -24
+  team44     EBENE        0.1283    -15
+
+aucun score > 0.6 (meilleur = 0.1627) : personne n'a ce doigt
+reponse : INCONNU
+```
+
+**À refaire** avec toutes les empreintes avant le rendu.

@@ -188,6 +188,50 @@ def menu_sha256():
         print("Erreur fichier :", err)
 
 
+def menu_empreintes_digitales():
+    # TP4 : on importe ici pour que le reste du menu marche meme sans OpenCV
+    try:
+        from cryptobox import empreintes
+    except ImportError:
+        print("Erreur : OpenCV est necessaire (pip install opencv-python)")
+        return
+    print("1. Score trace / une empreinte")
+    print("2. Comparer la trace avec un dossier de suspects")
+    print("3. Dechiffrer le message avec la cle du coupable")
+    choix = input("> ")
+    try:
+        if choix == "1":
+            trace = empreintes.charger_gris(input("Image de la trace : ").strip())
+            emp = empreintes.charger_gris(input("Image de l'empreinte : ").strip())
+            print(f"Score : {empreintes.score(trace, emp):.4f}")
+        elif choix == "2":
+            chemin = input("Image de la trace : ").strip()
+            dossier = input("Dossier des suspects (fichiers teamXX_CLE.png) : ").strip()
+            seuil = 0.60
+            resultats = empreintes.comparer(chemin, dossier)
+            for r in resultats:
+                marque = "  <-- coupable" if r["score"] > seuil else ""
+                print(f"{r['team']:<10} {r['cle']:<10} {r['score']:.4f}{marque}")
+            if resultats and resultats[0]["score"] > seuil:
+                print("Cle du coupable :", resultats[0]["cle"])
+            else:
+                print(f"Aucun score > {seuil} : reponse INCONNU")
+        elif choix == "3":
+            msg = input("Message chiffre : ")
+            cle = input("Cle du coupable : ").strip().upper()
+            clair = vigenere.dechiffrer(msg.upper(), cle)
+            print("Resultat :", clair)
+            code = empreintes.extraire_code(clair)
+            if code is not None:
+                print("Code : BSD{" + code + "}")
+            else:
+                print("Pas de phrase 'LE CODE EST ...' : mauvaise cle ?")
+        else:
+            print("choix invalide")
+    except (OSError, FileNotFoundError) as err:
+        print("Erreur fichier :", err)
+
+
 def main():
     while True:
         print()
@@ -198,6 +242,7 @@ def main():
         print("4. Vigenere")
         print("5. RSA jouet")
         print("6. Empreintes SHA-256")
+        print("7. Empreintes digitales (TP4)")
         print("0. Quitter")
         choix = input("> ")
         if choix == "1":
@@ -212,6 +257,8 @@ def main():
             menu_rsa()
         elif choix == "6":
             menu_sha256()
+        elif choix == "7":
+            menu_empreintes_digitales()
         elif choix == "0":
             break
         else:
