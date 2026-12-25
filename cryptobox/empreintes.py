@@ -47,14 +47,16 @@ def score(trace, empreinte):
 
 def lister_suspects(dossier):
     # renvoie [(nom_team, cle, chemin), ...] a partir des noms de fichiers
+    # accepte teamXX_CLE.png ainsi que CLE.png (sans prefixe de team)
     suspects = []
     for nom_fichier in sorted(os.listdir(dossier)):
         base, ext = os.path.splitext(nom_fichier)
         if ext.lower() not in (".png", ".jpg", ".jpeg", ".bmp", ".tif", ".tiff"):
             continue
-        if "_" not in base:
-            continue
-        team, cle = base.rsplit("_", 1)
+        if "_" in base:
+            team, cle = base.rsplit("_", 1)
+        else:
+            team, cle = "-", base
         suspects.append((team, cle.upper(), os.path.join(dossier, nom_fichier)))
     return suspects
 
