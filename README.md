@@ -267,12 +267,12 @@ reponse   : BSD{VLFK}
 | `cryptobox/empreintes.py` | Score trace / empreinte (OpenCV), lecture du dossier des suspects, annotation, extraction du code |
 | `challenges/tp4_challenge.py` | Enquête complète : scores, seuil, déchiffrement Vigenère, réponse |
 | `challenges/data/trace.png` | La trace relevée sur la clé USB |
-| `challenges/data/empreintes/` | Les suspects, nommés `teamXX_CLE.png` |
+| `challenges/data/empreintes/` | Les 49 empreintes comparées (`teamXX_CLE.png` ou `CLE.png`) |
 | `tests/test_tp4.py` | Tests unitaires (score, Vigenère) |
 
 ### Méthode
 
-1. On rassemble dans `challenges/data/empreintes/` toutes les empreintes obtenues (notre carnet, puis celles des autres teams sur Discord, puis le fichier de police). Le nom du fichier porte la clé : `team42_SEQUOIA.png`.
+1. On rassemble dans `challenges/data/empreintes/` toutes les empreintes obtenues (carnet, autres teams, fichier de police). `lister_suspects()` accepte les fichiers nommés `teamXX_CLE.png` ainsi que `CLE.png`.
 2. On compare la trace à chaque suspect avec le programme de score du sujet : trace réduite de moitié, rotation de -60° à +60° par pas de 3°, on garde le centre de la trace et on le cherche dans l'empreinte avec `cv2.matchTemplate` (`TM_CCOEFF_NORMED`). Le score est le meilleur résultat sur tous les angles.
 3. **Seuil utilisé : 0,60.** Au-dessus, c'est le coupable et sa clé est la clé de Vigenère. En dessous pour tout le monde, personne n'a ce doigt et la réponse est `INCONNU`.
 4. On déchiffre le message avec `cryptobox/vigenere.py` : la phrase finit par « LE CODE EST ... », on saisit le code (ou `BSD{CODE}`).
@@ -283,48 +283,90 @@ python3 -m challenges.tp4_challenge
 
 ### Tableau des scores
 
-Seuil : **0,60**.
+Seuil : **0,60** (**49 empreintes** testées — top 10 ci-dessous).
 
-| Team | Clé | Score | Angle | Verdict |
-|---|---|---|---|---|
-| 38 | ERABLE | 0,1627 | -27° | non |
-| 42 | SEQUOIA | 0,1575 | -27° | non |
-| 51 | CUMIN | 0,1394 | -24° | non |
-| 40 | PEUPLIER | 0,1388 | -24° | non |
-| 44 (nous) | EBENE | 0,1283 | -15° | non |
+| Clé | Score | Angle | Verdict |
+|---|---|---|---|
+| COTON | 0,4020 | -15° | non |
+| OLIVIER | 0,3900 | -24° | non |
+| FUSAIN | 0,3861 | 9° | non |
+| PECHER | 0,3609 | 6° | non |
+| CANNELLE | 0,3552 | -12° | non |
+| ORANGER | 0,3425 | -18° | non |
+| MENTHE | 0,3363 | 6° | non |
+| NOISETTE | 0,3293 | -12° | non |
+| MUSCADE | 0,3285 | -9° | non |
+| LAVANDE | 0,3202 | 3° | non |
 
-**À compléter** : ajouter ici une ligne par empreinte récupérée auprès des autres teams / du fichier de police.
+Les 39 autres empreintes ont toutes un score inférieur à `0,3202` (le plus bas est `BOULEAU` à `0,1950`).
 
 ### Le piège rencontré
 
-**À adapter selon le résultat final.** Avec notre carnet seul, le meilleur score est 0,1627, très loin du seuil de 0,60 : le sujet précise que le coupable n'est jamais dans le carnet, donc ce résultat était attendu. Il ne prouve pas à lui seul que la trace est un faux doigt : il faut d'abord comparer avec toutes les empreintes de la promo.
+Sur les **49 empreintes** présentes dans `challenges/data/empreintes/`, le meilleur score est **`0,4020`** (`COTON`), nettement en dessous du seuil de **`0,60`**. De plus, aucune des 49 clés ne déchiffre le message Vigenère en français lisible.
 
-- **Si un suspect dépasse 0,60** : c'est le coupable. On regarde l'écart avec le 2e score pour écarter le **faux jumeau** (empreinte très ressemblante mais au score plus bas) et on ne garde que le score qui passe clairement le seuil.
-- **Si aucun suspect ne dépasse 0,60** même avec toutes les empreintes : c'est le **faux doigt**, la trace n'appartient à personne de la promo, il n'y a rien à déchiffrer et la réponse est `INCONNU`.
+- **Verdict avec ce dossier** : aucun suspect ne dépasse `0,60` → piège du **faux doigt** (ou empreinte du coupable absente du dossier), la réponse est **`INCONNU`**.
 
 ### Bonus - empreinte du coupable annotée
 
-Si un coupable est trouvé, `tp4_challenge.py` génère `challenges/data/coupable_annote.png` : un rectangle rouge marque l'endroit de l'empreinte où la trace a été prise, avec l'angle de rotation du meilleur score.
-
-![empreinte du coupable annotée](challenges/data/coupable_annote.png)
+Si un coupable est trouvé (score > `0,60`), `tp4_challenge.py` génère `challenges/data/coupable_annote.png` : un rectangle rouge marque l'endroit de l'empreinte où la trace a été prise, avec l'angle de rotation du meilleur score.
 
 ### Captures d'écran
 
 ```
-$ python3 -m tests.test_tp4
-TP4 : tous les tests passent
-
 $ python3 -m challenges.tp4_challenge
 tableau des scores (seuil = 0.60) :
-  team       cle           score  angle
-  team38     ERABLE       0.1627    -27
-  team42     SEQUOIA      0.1575    -27
-  team51     CUMIN        0.1394    -24
-  team40     PEUPLIER     0.1388    -24
-  team44     EBENE        0.1283    -15
+  team       cle          score  angle
+  -          COTON       0.4020    -15
+  -          OLIVIER     0.3900    -24
+  -          FUSAIN      0.3861      9
+  -          PECHER      0.3609      6
+  -          CANNELLE    0.3552    -12
+  -          ORANGER     0.3425    -18
+  -          MENTHE      0.3363      6
+  -          NOISETTE    0.3293    -12
+  -          MUSCADE     0.3285     -9
+  -          LAVANDE     0.3202      3
+  -          MYRTILLE    0.3126    -18
+  -          VANILLE     0.2985     -9
+  -          EBENE       0.2932    -57
+  -          AMANDE      0.2917    -15
+  -          PLATANE     0.2916     -9
+  -          TAMARIN     0.2894    -12
+  -          CHENE       0.2846    -24
+  -          CORIANDRE   0.2798      6
+  -          SEQUOIA     0.2796    -12
+  -          NOYER       0.2795     15
+  -          POIVRIER    0.2778    -18
+  -          CITRON      0.2773    -27
+  -          JASMIN      0.2749     15
+  -          PIMENT      0.2729    -27
+  -          FIGUIER     0.2728      6
+  -          CERISIER    0.2723     -9
+  -          ERABLE      0.2710    -30
+  -          HETRE       0.2704     -3
+  -          SAPIN       0.2700    -12
+  -          ANIS        0.2661     12
+  -          ORCHIDEE    0.2627     15
+  -          BASILIC     0.2540     -9
+  -          SAFRAN      0.2531      0
+  -          CUMIN       0.2477     30
+  -          ACACIA      0.2441    -12
+  -          TULIPE      0.2411     -6
+  -          BAMBOU      0.2306     24
+  -          TILLEUL     0.2269     -6
+  -          ROMARIN     0.2262     30
+  -          PEUPLIER    0.2252     48
+  -          PIVOINE     0.2229     51
+  -          GINGEMBRE   0.2227      6
+  -          FRAMBOISE   0.2207      6
+  -          MIMOSA      0.2199    -21
+  -          CYPRES      0.2097     24
+  -          MELEZE      0.2073     12
+  -          LILAS       0.2065      6
+  -          GLYCINE     0.2038     -9
+  -          BOULEAU     0.1950      0
 
-aucun score > 0.6 (meilleur = 0.1627) : personne n'a ce doigt
+aucun score > 0.6 (meilleur = 0.4020) : personne n'a ce doigt
+(si des empreintes manquent, ajoute celles des autres teams / du fichier de police)
 reponse : INCONNU
 ```
-
-**À refaire** avec toutes les empreintes avant le rendu.
