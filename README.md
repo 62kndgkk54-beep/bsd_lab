@@ -283,7 +283,7 @@ python3 -m challenges.tp4_challenge
 
 ### Tableau des scores
 
-Seuil : **0,60** (**49 empreintes** testées — top 10 ci-dessous).
+Seuil : **0,60** (**49 empreintes** testées).
 
 | Clé | Score | Angle | Verdict |
 |---|---|---|---|
@@ -297,14 +297,54 @@ Seuil : **0,60** (**49 empreintes** testées — top 10 ci-dessous).
 | NOISETTE | 0,3293 | -12° | non |
 | MUSCADE | 0,3285 | -9° | non |
 | LAVANDE | 0,3202 | 3° | non |
+| MYRTILLE | 0,3126 | -18° | non |
+| VANILLE | 0,2985 | -9° | non |
+| EBENE | 0,2932 | -57° | non |
+| AMANDE | 0,2917 | -15° | non |
+| PLATANE | 0,2916 | -9° | non |
+| TAMARIN | 0,2894 | -12° | non |
+| CHENE | 0,2846 | -24° | non |
+| CORIANDRE | 0,2798 | 6° | non |
+| SEQUOIA | 0,2796 | -12° | non |
+| NOYER | 0,2795 | 15° | non |
+| POIVRIER | 0,2778 | -18° | non |
+| CITRON | 0,2773 | -27° | non |
+| JASMIN | 0,2749 | 15° | non |
+| PIMENT | 0,2729 | -27° | non |
+| FIGUIER | 0,2728 | 6° | non |
+| CERISIER | 0,2723 | -9° | non |
+| ERABLE | 0,2710 | -30° | non |
+| HETRE | 0,2704 | -3° | non |
+| SAPIN | 0,2700 | -12° | non |
+| ANIS | 0,2661 | 12° | non |
+| ORCHIDEE | 0,2627 | 15° | non |
+| BASILIC | 0,2540 | -9° | non |
+| SAFRAN | 0,2531 | 0° | non |
+| CUMIN | 0,2477 | 30° | non |
+| ACACIA | 0,2441 | -12° | non |
+| TULIPE | 0,2411 | -6° | non |
+| BAMBOU | 0,2306 | 24° | non |
+| TILLEUL | 0,2269 | -6° | non |
+| ROMARIN | 0,2262 | 30° | non |
+| PEUPLIER | 0,2252 | 48° | non |
+| PIVOINE | 0,2229 | 51° | non |
+| GINGEMBRE | 0,2227 | 6° | non |
+| FRAMBOISE | 0,2207 | 6° | non |
+| MIMOSA | 0,2199 | -21° | non |
+| CYPRES | 0,2097 | 24° | non |
+| MELEZE | 0,2073 | 12° | non |
+| LILAS | 0,2065 | 6° | non |
+| GLYCINE | 0,2038 | -9° | non |
+| BOULEAU | 0,1950 | 0° | non |
 
-Les 39 autres empreintes ont toutes un score inférieur à `0,3202` (le plus bas est `BOULEAU` à `0,1950`).
+### Les pièges
 
-### Le piège rencontré
+- **Le faux jumeau** : une empreinte très ressemblante, mais avec un score plus bas. Dans `tp4_challenge.py`, lorsqu'un suspect dépasse le seuil de `0,60`, le script affiche aussi l'écart avec le 2e meilleur score pour écarter ce cas.
+- **Le faux doigt** : la trace n’appartient à personne de la promo.
 
-Sur les **49 empreintes** présentes dans `challenges/data/empreintes/`, le meilleur score est **`0,4020`** (`COTON`), nettement en dessous du seuil de **`0,60`**. De plus, aucune des 49 clés ne déchiffre le message Vigenère en français lisible.
+**Piège rencontré ici : le faux doigt.** Sur les **49 empreintes** présentes dans `challenges/data/empreintes/`, le meilleur score est **`0,4020`** (`COTON`, suivi de `OLIVIER` à `0,3900`, soit un écart de `0,0120`), nettement en dessous du seuil de **`0,60`**. De plus, aucune des 49 clés ne déchiffre le message Vigenère en français lisible.
 
-- **Verdict avec ce dossier** : aucun suspect ne dépasse `0,60` → piège du **faux doigt** (ou empreinte du coupable absente du dossier), la réponse est **`INCONNU`**.
+- **Verdict avec ce dossier** : aucun suspect ne dépasse `0,60` → piège du **faux doigt**, la réponse est **`INCONNU`**.
 
 ### Bonus - empreinte du coupable annotée
 
